@@ -6,6 +6,7 @@ namespace Alef\AlefId\Laravel\Http\Middleware;
 
 use Alef\AlefId\Laravel\AccountLinker;
 use Alef\AlefId\Laravel\AlefId;
+use Alef\AlefId\Laravel\Locale;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ final class AuthenticateAlefId
     public function __construct(
         private readonly AlefId $alefId,
         private readonly AccountLinker $accounts,
+        private readonly Locale $locale,
     ) {
     }
 
@@ -38,7 +40,9 @@ final class AuthenticateAlefId
     private function unauthenticated(Request $request): JsonResponse|RedirectResponse
     {
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return response()->json([
+                'message' => trans('alef-id::messages.unauthenticated', [], $this->locale->current($request)),
+            ], 401);
         }
 
         if ($request->hasSession()) {

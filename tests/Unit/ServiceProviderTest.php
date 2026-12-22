@@ -41,9 +41,13 @@ final class ServiceProviderTest extends TestCase
         $config = ServiceProvider::pathsToPublish(AlefIdServiceProvider::class, 'alef-id-config');
         $migrations = ServiceProvider::pathsToPublish(AlefIdServiceProvider::class, 'alef-id-migrations');
 
+        $lang = ServiceProvider::pathsToPublish(AlefIdServiceProvider::class, 'alef-id-lang');
+
         self::assertNotSame([], $config);
         self::assertNotSame([], $migrations);
+        self::assertNotSame([], $lang);
         self::assertFileExists(array_key_first($config));
         self::assertDirectoryExists(array_key_first($migrations));
+        self::assertDirectoryExists(array_key_first($lang));
     }
 }
