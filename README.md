@@ -61,7 +61,9 @@ SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
 ```
 
-The redirect URI must exactly match the ALEF ID client registration, including scheme, host, port, path, and query. Use HTTPS in production. Leave `ALEF_ID_CLIENT_SECRET` **unset for public clients**. A confidential server-side client may set it through its secret manager/environment; never expose it to browser code or JavaScript.
+The redirect URI must exactly match the ALEF ID client registration, including scheme, host, port, path, and query. Use HTTPS in production. Leave `ALEF_ID_CLIENT_SECRET` **unset for public clients**. A confidential server-side client may set it through its secret manager/environment; never expose it to browser code or JavaScript. Local loopback HTTP issuers and callbacks require `ALEF_ID_ALLOW_INSECURE_HTTP=true`.
+
+Display language for package messages uses the host application locale when it is English (`en`), Pashto (`ps`), Dari (`da`), Russian (`ru`), or Simplified Chinese (`zh-CN`). Any other host language falls back to English. The integrating application can set `ALEF_ID_LOCALE`, and the user can choose with `alef_locale`, `locale`, or `lang` on the login or callback request. Pashto and Dari are right-to-left; `AlefId::locale()->isRtl()` reports that for the host UI.
 
 The default routes are:
 
@@ -143,6 +145,7 @@ Logout sends revocation tokens only in POST request bodies. Provider logout neve
 - UserInfo access tokens are sent only in the `Authorization: Bearer` header. UserInfo `sub` must match the signed ID token.
 - Do not log `TokenSet`, request bodies, callback requests, authorization URLs, or session contents. SDK debug output redacts tokens, but application logs should avoid the objects entirely.
 - Callback errors use a generic session message. OAuth `error_description`, response bodies, codes, and tokens are not reflected or logged.
+- After sign-in, the package redirects only to a same-origin intended URL or the configured home path.
 
 ## Local development
 

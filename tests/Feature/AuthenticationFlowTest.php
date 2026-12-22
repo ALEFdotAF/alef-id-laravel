@@ -36,6 +36,7 @@ final class AuthenticationFlowTest extends TestCase
         self::assertArrayNotHasKey('access_token', $query);
         self::assertNotEmpty($query['state']);
         self::assertNotEmpty($query['nonce']);
+        self::assertSame('en', $query['ui_locales']);
 
         $transactions = session()->get('alef_id.transactions');
         self::assertCount(1, $transactions);
@@ -78,6 +79,7 @@ final class AuthenticationFlowTest extends TestCase
         self::assertSame('client-123', $body['client_id']);
         self::assertSame('https://app.example.test/alef-id/callback', $body['redirect_uri']);
         self::assertArrayNotHasKey('client_secret', $body);
+        self::assertNotEmpty($body['code_verifier']);
         self::assertStringNotContainsString('access-token-value', (string) $tokenRequest->getUri());
     }
 

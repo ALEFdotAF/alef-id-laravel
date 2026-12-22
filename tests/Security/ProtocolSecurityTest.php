@@ -80,8 +80,11 @@ final class ProtocolSecurityTest extends TestCase
     {
         [, $query] = $this->beginLogin();
         $idToken = JwtKeys::idToken($query['nonce']);
-        $last = substr($idToken, -1);
-        $tampered = substr($idToken, 0, -1).($last === 'a' ? 'b' : 'a');
+        $parts = explode('.', $idToken);
+        $signature = $parts[2];
+        $index = intdiv(strlen($signature), 2);
+        $signature[$index] = $signature[$index] === 'A' ? 'B' : 'A';
+        $tampered = $parts[0].'.'.$parts[1].'.'.$signature;
         $this->queueDiscovery();
         $this->http->queueJson([
             'access_token' => 'access-token-value',

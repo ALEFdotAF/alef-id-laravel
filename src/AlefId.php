@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Alef\AlefId\Laravel;
 
 use Alef\AlefId\AlefIdClient;
+use Alef\AlefId\Exception\AlefIdException;
 use Alef\AlefId\TokenSet;
 use Alef\AlefId\UserInfo;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -25,14 +26,17 @@ final class AlefId
         private readonly AuthFactory $auth,
         private readonly Session $session,
         private readonly Config $config,
+        private readonly Locale $locale,
     ) {
     }
 
     public function login(?string $redirectUri = null): RedirectResponse
     {
+        $locale = $this->locale->rememberFromRequest();
         $request = $this->client->createAuthorizationRequest(
             redirectUri: $redirectUri,
             scopes: $this->scopes(),
+            parameters: ['ui_locales' => $locale],
         );
 
         return new RedirectResponse($request->authorizationUrl);
@@ -69,10 +73,20 @@ final class AlefId
         }
 
         if ($tokens->expiresAt() !== null && $tokens->expiresAt() <= time() + 30) {
-            if ($tokens->expiresAt() <= time()) {
-                $tokens = $this->refresh();
-            } elseif ($tokens->refreshToken() !== null) {
-                $tokens = $this->refresh();
+            $expired = $tokens->expiresAt() <= time();
+
+            if ($expired || $tokens->refreshToken() !== null) {
+                try {
+                    $tokens = $this->refresh();
+                } catch (AlefIdException $exception) {
+                    $this->logRemoteFailure('ALEF ID access token refresh failed.', $exception);
+
+                    if ($expired) {
+                        $this->tokens->clear();
+
+                        return null;
+                    }
+                }
             }
         }
 
@@ -179,6 +193,11 @@ final class AlefId
         }
 
         return $guard;
+    }
+
+    public function locale(): Locale
+    {
+        return $this->locale;
     }
 
     private function scopes(): array

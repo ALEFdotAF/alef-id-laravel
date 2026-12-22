@@ -15,6 +15,8 @@ return [
     'provisioner' => null,
     'session_key' => 'alef_id',
     'home' => env('ALEF_ID_HOME', '/'),
+    'locale' => env('ALEF_ID_LOCALE'),
+    'allow_insecure_http' => (bool) env('ALEF_ID_ALLOW_INSECURE_HTTP', false),
     'routes' => [
         'enabled' => true,
         'prefix' => 'alef-id',

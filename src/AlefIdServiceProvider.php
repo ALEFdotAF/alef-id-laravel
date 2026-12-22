@@ -14,8 +14,6 @@ use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\RequestFactoryInterface;
-use Psr\Http\Message\StreamFactoryInterface;
 
 final class AlefIdServiceProvider extends ServiceProvider
 {
@@ -36,36 +34,51 @@ final class AlefIdServiceProvider extends ServiceProvider
                 clientSecret: is_string($secret) && $secret !== '' ? $secret : null,
                 postLogoutRedirectUris: is_string($postLogoutUri) && $postLogoutUri !== '' ? [$postLogoutUri] : [],
                 clockSkewSeconds: (int) $config->get('alef-id.clock_skew', 60),
+                allowInsecureHttp: (bool) $config->get('alef-id.allow_insecure_http', false),
             );
         });
 
-        $this->app->bind(ClientInterface::class, function (Application $app): ClientInterface {
-            $config = $app->make(Config::class);
-
-            return new HttpClient([
-                'timeout' => (float) $config->get('alef-id.http.timeout', 10),
-                'connect_timeout' => (float) $config->get('alef-id.http.connect_timeout', 5),
-                'allow_redirects' => false,
-                'http_errors' => false,
-            ]);
-        });
-        $this->app->singleton(HttpFactory::class);
-        $this->app->alias(HttpFactory::class, RequestFactoryInterface::class);
-        $this->app->alias(HttpFactory::class, StreamFactoryInterface::class);
         $this->app->scoped(SessionStateStore::class);
         $this->app->alias(SessionStateStore::class, StateStoreInterface::class);
         $this->app->scoped(SessionTokenStore::class);
         $this->app->alias(SessionTokenStore::class, TokenStore::class);
         $this->app->scoped(AccountLinker::class);
-        $this->app->scoped(AlefIdClient::class);
+        $this->app->scoped(Locale::class);
+        $this->app->scoped(AlefIdClient::class, function (Application $app): AlefIdClient {
+            $config = $app->make(Config::class);
+            $http = $app->bound(ClientInterface::class)
+                ? $app->make(ClientInterface::class)
+                : new HttpClient([
+                    'timeout' => (float) $config->get('alef-id.http.timeout', 10),
+                    'connect_timeout' => (float) $config->get('alef-id.http.connect_timeout', 5),
+                    'allow_redirects' => false,
+                    'http_errors' => false,
+                ]);
+            $factory = $app->bound(HttpFactory::class)
+                ? $app->make(HttpFactory::class)
+                : new HttpFactory();
+
+            return new AlefIdClient(
+                $app->make(ClientConfig::class),
+                $app->make(StateStoreInterface::class),
+                $http,
+                $factory,
+                $factory,
+            );
+        });
         $this->app->scoped(AlefId::class);
     }
 
     public function boot(): void
     {
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'alef-id');
+
         $this->publishes([
             __DIR__.'/../config/alef-id.php' => config_path('alef-id.php'),
         ], 'alef-id-config');
+        $this->publishes([
+            __DIR__.'/../lang' => $this->app->langPath('vendor/alef-id'),
+        ], 'alef-id-lang');
         $this->publishes([
             __DIR__.'/../database/migrations' => database_path('migrations'),
         ], 'alef-id-migrations');
