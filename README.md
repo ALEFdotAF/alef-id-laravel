@@ -1,6 +1,6 @@
-# ALEF ID Laravel SDK — `alef/alef-id-laravel` (0.1.0)
+# ALEF ID Laravel SDK — `alefdotaf/alef-id-laravel` (0.1.1)
 
-**Package:** `alef/alef-id-laravel` · **Version:** `0.1.0` · **Runtime:** Laravel 11 / 12, PHP 8.2+ · **License:** MIT
+**Package:** `alefdotaf/alef-id-laravel` · **Version:** `0.1.1` · **Runtime:** Laravel 11 / 12, PHP 8.2+ · **License:** MIT
 
 > **Status:** Local source and unit-test deliverable. Live ALEF ID interoperability, OIDC certification, and public package-registry publication are not claimed; see the verification and live-integration sections below.
 
@@ -8,8 +8,8 @@
 
 | Field | Value |
 | --- | --- |
-| Package | `alef/alef-id-laravel` |
-| Version | `0.1.0` |
+| Package | `alefdotaf/alef-id-laravel` |
+| Version | `0.1.1` |
 | Runtime | Laravel 11 / 12, PHP 8.2+ |
 | Product | ALEF ID OAuth 2.0 / OpenID Connect |
 | Repository | `https://github.com/ALEFdotAF/alef-id-laravel` |
@@ -38,7 +38,7 @@ JWT/JWKS processing uses `firebase/php-jwt`; HTTP uses Guzzle and PSR interfaces
 ## Installation
 
 ```bash
-composer require alef/alef-id-laravel:^0.1.0
+composer require alefdotaf/alef-id-laravel:^0.1.1
 php artisan vendor:publish --tag=alef-id-config
 php artisan vendor:publish --tag=alef-id-migrations
 php artisan migrate
@@ -149,7 +149,7 @@ Logout sends revocation tokens only in POST request bodies. Provider logout neve
 
 ## Local development
 
-The package's root Composer metadata includes a path repository at `../alef-id-php` for a local sibling checkout of the ALEF ID PHP SDK. Composer repositories are root-only and are ignored when this package is installed as a dependency; distributed installations resolve `alef/alef-id-php:^0.1.0` normally. The archive excludes tests and development configuration.
+The package's root Composer metadata includes a path repository at `../alef-id-php` for a local sibling checkout of the ALEF ID PHP SDK. Composer repositories are root-only and are ignored when this package is installed as a dependency; distributed installations resolve `alefdotaf/alef-id-php:^0.1.1` normally. The archive excludes tests and development configuration.
 
 ```bash
 composer.bat update

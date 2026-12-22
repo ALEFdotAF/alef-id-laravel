@@ -1,13 +1,19 @@
 {
-    "name": "alef/alef-id-laravel",
+    "name": "alefdotaf/alef-id-laravel",
     "description": "Official ALEF ID OpenID Connect integration for Laravel",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "type": "library",
     "license": "MIT",
-    "keywords": ["alef", "alef-id", "oauth", "oidc", "laravel", "authentication"],
+    "keywords": [
+        "alef",
+        "alef-id",
+        "oauth",
+        "oidc",
+        "laravel",
+        "authentication"
+    ],
     "require": {
         "php": "^8.2",
-        "alef/alef-id-php": "^0.1.0",
         "guzzlehttp/guzzle": "^7.9",
         "illuminate/auth": "^11.0 || ^12.0",
         "illuminate/contracts": "^11.0 || ^12.0",
@@ -15,7 +21,8 @@
         "illuminate/http": "^11.0 || ^12.0",
         "illuminate/routing": "^11.0 || ^12.0",
         "illuminate/session": "^11.0 || ^12.0",
-        "illuminate/support": "^11.0 || ^12.0"
+        "illuminate/support": "^11.0 || ^12.0",
+        "alefdotaf/alef-id-php": "^0.1.1"
     },
     "require-dev": {
         "firebase/php-jwt": "^7.2",
